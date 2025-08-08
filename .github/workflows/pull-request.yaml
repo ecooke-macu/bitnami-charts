@@ -29,44 +29,11 @@ jobs:
         name: 'Get modified charts'
         run: |
           cd charts
-          pwd
-          echo "*********"
-          git diff HEAD
-          echo "*********"
-          git diff HEAD^1
-          echo "*********"
-          
-          git branch
-          git log | head -n 50
           files_changed="$(git diff --name-only -r HEAD^1 HEAD)"
-          echo "files_changed: ${files_changed}"
-
-          # Adding || true to avoid "Process exited with code 1" errors
           charts_dirs_changed="$(echo "$files_changed" | xargs dirname | grep -o "bitnami/[^/]*" | sort | uniq || true)"
-          echo "charts_dirs_changed: ${charts_dir_changed}"
-
-          # Using grep -c as a better alternative to wc -l when dealing with empty strings."
           num_charts_changed="$(echo "$charts_dirs_changed" | grep -c "bitnami" || true)"
-          echo "num_charts_changed: ${num_charts_changed}"
-
           num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff HEAD^1 | grep -c "+version" || true)"
-          echo "num_version_bumps: ${num_version_bumps}"
 
-          echo "Found chart files"
-          echo "******"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml"
-          echo "******"
-
-          echo "Shown files"
-          echo "******"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff HEAD^1
-          echo "******"
-
-          echo "Found versions"
-          echo "******"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff HEAD^1 | grep -c "+version"
-          echo "******"
-          
           if [[ "$num_charts_changed" -ne "$num_version_bumps" ]]; then
             # Changes done in charts but version not bumped -> ERROR
             charts_changed_str="$(echo ${charts_dirs_changed[@]})"
@@ -76,7 +43,7 @@ jobs:
             # Changes done in only one chart -> OK
             chart_name=$(echo "$charts_dirs_changed" | sed "s|bitnami/||g")
             echo "chart=${chart_name}" >> $GITHUB_OUTPUT
-            echo "version=$(yq '.version' charts/bitnami/${chart_name}/Charts.yaml)" >> $GITHUB_OUTPUT
+            echo "version=$(yq '.version' bitnami/${chart_name}/Charts.yaml)" >> $GITHUB_OUTPUT
             echo "result=ok" >> $GITHUB_OUTPUT
           else
             # Changes done in more than chart -> FAIL
