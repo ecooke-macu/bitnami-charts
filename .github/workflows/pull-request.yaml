@@ -30,6 +30,12 @@ jobs:
         run: |
           cd charts
           pwd
+          echo "*********"
+          git diff HEAD
+          echo "*********"
+          git diff HEAD^1
+          echo "*********"
+          
           git branch
           git log | head -n 50
           files_changed="$(git diff --name-only -r HEAD^1 HEAD)"
