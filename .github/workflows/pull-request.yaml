@@ -23,7 +23,7 @@ jobs:
         name: "Checkout charts"
         with:
           path: charts
-          fetch-depth: 2 # to be able to obtain files changed in the latest commit
+          fetch-depth: 3 # to be able to obtain files changed in the latest commit
 
       - id: get-chart
         name: 'Get modified charts'
@@ -32,7 +32,7 @@ jobs:
           pwd
           git branch
           git log | head -n 50
-          files_changed="$(git show --pretty="" --name-only HEAD)"
+          files_changed="$(git show --pretty="" --name-only HEAD~1)"
           echo "files_changed: ${files_changed}"
 
           # Adding || true to avoid "Process exited with code 1" errors
