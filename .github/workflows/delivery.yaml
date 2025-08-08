@@ -1,0 +1,99 @@
+# Copyright Broadcom, Inc. All Rights Reserved.
+# SPDX-License-Identifier: APACHE-2.0
+
+name: 'Delivery'
+on: # rebuild any PRs and main branch changes
+  push:
+    branches:
+      - main
+    paths:
+      - 'bitnami/**'
+      - '!**.md'
+# Remove all permissions by default.
+# permissions:
+jobs:
+  get-chart:
+    runs-on: ubuntu-latest
+    name: 'Get modified charts'
+    permissions:
+      contents: read
+    outputs:
+      chart: ${{ steps.get-chart.outputs.chart }}
+      result: ${{ steps.get-chart.outputs.result }}
+    if: ${{ github.repository_owner == 'bitnami' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        name: "Checkout charts"
+        with:
+          path: charts
+          fetch-depth: 2 # to be able to obtain files changed in the latest commit
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        name: "Checkout indexes"
+        with:
+          path: index
+          ref: index
+
+      - id: get-chart
+        name: 'Get modified charts'
+        run: |
+          cd charts
+          files_changed="$(git show --pretty="" --name-only)"
+          # Adding || true to avoid "Process exited with code 1" errors
+          charts_dirs_changed="$(echo "$files_changed" | xargs dirname | grep -o "bitnami/[^/]*" | sort | uniq || true)"
+          # Using grep -c as a better alternative to wc -l when dealing with empty strings."
+          num_charts_changed="$(echo "$charts_dirs_changed" | grep -c "bitnami" || true)"
+          num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show | grep -c "+version" || true)"
+
+          if [[ "$num_charts_changed" -ne "$num_version_bumps" ]]; then
+            # Changes done in charts but version not bumped -> ERROR
+            charts_changed_str="$(echo ${charts_dirs_changed[@]})"
+            echo "error=Detected changes in charts without version bump in Chart.yaml. Charts changed: ${num_charts_changed} ${charts_changed_str}. Version bumps detected: ${num_version_bumps}" >> $GITHUB_OUTPUT
+            echo "result=fail" >> $GITHUB_OUTPUT
+          elif [[ "$num_charts_changed" -eq "1" ]]; then
+            # Changes done in only one chart -> OK
+            chart_name=$(echo "$charts_dirs_changed" | sed "s|bitnami/||g")
+            echo "chart=${chart_name}" >> $GITHUB_OUTPUT
+            echo "version=$(yq '.version' charts/bitnami/${chart_name}/Charts.yaml" >> $GITHUB_OUTPUT
+            echo "result=ok" >> $GITHUB_OUTPUT
+          else
+            # Changes done in more than chart -> FAIL
+            charts_changed_str="$(echo ${charts_dirs_changed[@]})"
+            echo "error=Changes detected in more than one chart directory: ${charts_changed_str}. The publish process will be stopped. Please create different commits for each chart." >> $GITHUB_OUTPUT
+            echo "result=fail" >> $GITHUB_OUTPUT
+          fi
+
+      - id: pack
+        name: 'Package the chart'
+        run: |
+          helm dep build 
+          helm package \
+            -u \
+            --destination ~/packages \
+            charts/bitnami/${{ steps.get-chart.outputs.chart}}
+
+      - id: re-index
+        name: 'Re-index the repository'
+        run: |
+          helm repo index \
+            --merge index/index.yaml
+            ~/packages
+          mv ~/packages/* index
+
+      - id: push-index
+        name: 'Push the Helm Index'
+        run: |
+          # set the git config
+          git config --global user.email ecooke@macu.com
+          git config --global user.name "Ed Cooke"
+          cd index
+          git add -A
+          git commit --amend -m "Index update"
+          git push origin index -f
+
+      - id: push-tag
+        name: Push the image tag
+        run: |
+          cd charts
+          git tag -a -f "${{ steps.get-chart.outputs.chart}}-${{ steps.get-chart.outputs.version}}"
+          git push --tags
