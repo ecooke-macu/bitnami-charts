@@ -30,11 +30,18 @@ jobs:
         run: |
           cd charts
           files_changed="$(git show --pretty="" --name-only)"
+          echo "files_changed: ${files_changed}"
+
           # Adding || true to avoid "Process exited with code 1" errors
           charts_dirs_changed="$(echo "$files_changed" | xargs dirname | grep -o "bitnami/[^/]*" | sort | uniq || true)"
+          echo "charts_dirs_changed: ${charts_dir_changed}"
+
           # Using grep -c as a better alternative to wc -l when dealing with empty strings."
           num_charts_changed="$(echo "$charts_dirs_changed" | grep -c "bitnami" || true)"
+          echo "num_charts_changed: ${num_charts_changed}"
+
           num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show | grep -c "+version" || true)"
+          echo "num_version_bumps: ${num_version_bumps}"
 
           if [[ "$num_charts_changed" -ne "$num_version_bumps" ]]; then
             # Changes done in charts but version not bumped -> ERROR
