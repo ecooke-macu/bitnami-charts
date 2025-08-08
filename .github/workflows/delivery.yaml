@@ -93,4 +93,4 @@ jobs:
           cd charts
           TAG="${{ steps.get-chart.outputs.chart}}/${{ steps.get-chart.outputs.version}}"
           git tag -f "${TAG}"
-          git push --tags
+          git push --tags -f
