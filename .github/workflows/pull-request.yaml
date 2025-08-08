@@ -32,7 +32,7 @@ jobs:
           pwd
           git branch
           git log | head -n 50
-          files_changed="$(git show --pretty="" --name-only pull/3)"
+          files_changed="$(git diff --name-only -r HEAD^1 HEAD)"
           echo "files_changed: ${files_changed}"
 
           # Adding || true to avoid "Process exited with code 1" errors
