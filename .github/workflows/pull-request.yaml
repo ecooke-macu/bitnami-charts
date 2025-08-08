@@ -46,6 +46,21 @@ jobs:
           num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show | grep -c "+version" || true)"
           echo "num_version_bumps: ${num_version_bumps}"
           echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show
+
+          echo "Found chart files"
+          echo "******"
+          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml"
+          echo "******"
+
+          echo "Shown files"
+          echo "******"
+          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show
+          echo "******"
+
+          echo "Found versions"
+          echo "******"
+          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show | grep -c "+version"
+          echo "******"
           
           if [[ "$num_charts_changed" -ne "$num_version_bumps" ]]; then
             # Changes done in charts but version not bumped -> ERROR
