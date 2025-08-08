@@ -45,7 +45,6 @@ jobs:
 
           num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff | grep -c "+version" || true)"
           echo "num_version_bumps: ${num_version_bumps}"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show
 
           echo "Found chart files"
           echo "******"
@@ -54,7 +53,7 @@ jobs:
 
           echo "Shown files"
           echo "******"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff
+          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff HEAD
           echo "******"
 
           echo "Found versions"
