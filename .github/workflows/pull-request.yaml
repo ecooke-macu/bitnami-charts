@@ -54,7 +54,7 @@ jobs:
 
           echo "Shown files"
           echo "******"
-          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show
+          echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff
           echo "******"
 
           echo "Found versions"
