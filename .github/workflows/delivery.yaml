@@ -91,6 +91,6 @@ jobs:
         name: Push the image tag
         run: |
           cd charts
-          TAG="${{ steps.get-chart.outputs.chart}}-${{ steps.get-chart.outputs.version}}"
-          git tag -f ${CHART}/${chart_version}
+          TAG="${{ steps.get-chart.outputs.chart}}/${{ steps.get-chart.outputs.version}}"
+          git tag -f "${TAG}"
           git push --tags
