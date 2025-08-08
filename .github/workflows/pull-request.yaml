@@ -31,7 +31,7 @@ jobs:
           cd charts
           pwd
           git branch
-          git logs | head -n 50
+          git log | head -n 50
           files_changed="$(git show --pretty="" --name-only)"
           echo "files_changed: ${files_changed}"
 
