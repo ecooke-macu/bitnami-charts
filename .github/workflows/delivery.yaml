@@ -72,7 +72,7 @@ jobs:
         name: 'Re-index the repository'
         run: |
           helm repo index \
-            --merge index/index.yaml
+            --merge index/index.yaml \
             ~/packages
           mv ~/packages/* index
 
