@@ -29,6 +29,8 @@ jobs:
         name: 'Get modified charts'
         run: |
           cd charts
+          pwd
+          git branch
           files_changed="$(git show --pretty="" --name-only)"
           echo "files_changed: ${files_changed}"
 
