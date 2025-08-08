@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     name: 'Get modified charts'
     permissions:
-      contents: read
+      contents: write
     outputs:
       chart: ${{ steps.get-chart.outputs.chart }}
       result: ${{ steps.get-chart.outputs.result }}
@@ -38,12 +38,10 @@ jobs:
         name: 'Get modified charts'
         run: |
           cd charts
-          files_changed="$(git show --pretty="" --name-only)"
-          # Adding || true to avoid "Process exited with code 1" errors
+          files_changed="$(git diff --name-only -r HEAD^1 HEAD)"
           charts_dirs_changed="$(echo "$files_changed" | xargs dirname | grep -o "bitnami/[^/]*" | sort | uniq || true)"
-          # Using grep -c as a better alternative to wc -l when dealing with empty strings."
           num_charts_changed="$(echo "$charts_dirs_changed" | grep -c "bitnami" || true)"
-          num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git show | grep -c "+version" || true)"
+          num_version_bumps="$(echo "$files_changed" | grep  "bitnami/[^/]*/Chart.yaml" | xargs git diff HEAD^1 | grep -c "+version" || true)"
 
           if [[ "$num_charts_changed" -ne "$num_version_bumps" ]]; then
             # Changes done in charts but version not bumped -> ERROR
@@ -54,7 +52,7 @@ jobs:
             # Changes done in only one chart -> OK
             chart_name=$(echo "$charts_dirs_changed" | sed "s|bitnami/||g")
             echo "chart=${chart_name}" >> $GITHUB_OUTPUT
-            echo "version=$(yq '.version' charts/bitnami/${chart_name}/Charts.yaml" >> $GITHUB_OUTPUT
+            echo "version=$(yq '.version' bitnami/${chart_name}/Chart.yaml)" >> $GITHUB_OUTPUT
             echo "result=ok" >> $GITHUB_OUTPUT
           else
             # Changes done in more than chart -> FAIL
