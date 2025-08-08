@@ -53,3 +53,10 @@ jobs:
             echo "error=Changes detected in more than one chart directory: ${charts_changed_str}. The publish process will be stopped. Please create different commits for each chart." >> $GITHUB_OUTPUT
             echo "result=fail" >> $GITHUB_OUTPUT
           fi
+      - id: show-error
+        name: 'Show error'
+        if: ${{ steps.get-chart.outputs.result == 'fail' }}
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+              core.setFailed('${{ steps.get-chart.outputs.error }}')
