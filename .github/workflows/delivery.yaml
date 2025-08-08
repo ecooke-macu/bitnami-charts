@@ -14,7 +14,7 @@ on: # rebuild any PRs and main branch changes
 jobs:
   get-chart:
     runs-on: ubuntu-latest
-    name: 'Get modified charts'
+    name: "Pack N' Push"
     permissions:
       contents: write
     outputs:
@@ -63,7 +63,6 @@ jobs:
       - id: pack
         name: 'Package the chart'
         run: |
-          helm dep build 
           helm package \
             -u \
             --destination ~/packages \
