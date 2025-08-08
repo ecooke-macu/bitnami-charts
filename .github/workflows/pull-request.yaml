@@ -45,7 +45,7 @@ jobs:
             # Changes done in only one chart -> OK
             chart_name=$(echo "$charts_dirs_changed" | sed "s|bitnami/||g")
             echo "chart=${chart_name}" >> $GITHUB_OUTPUT
-            echo "version=$(yq '.version' charts/bitnami/${chart_name}/Charts.yaml" >> $GITHUB_OUTPUT
+            echo "version=$(yq '.version' charts/bitnami/${chart_name}/Charts.yaml)" >> $GITHUB_OUTPUT
             echo "result=ok" >> $GITHUB_OUTPUT
           else
             # Changes done in more than chart -> FAIL
