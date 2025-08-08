@@ -72,6 +72,7 @@ jobs:
         name: 'Re-index the repository'
         run: |
           helm repo index \
+            --url https://ecooke-macu.github.io/bitnami-charts \
             --merge index/index.yaml \
             ~/packages
           mv ~/packages/* index
